@@ -1,0 +1,10 @@
+.sc-root .sc-stock-use { overflow-wrap:anywhere; }
+.sc-root .sc-stock-search { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:end; gap:12px; }
+.sc-root .sc-stock-camera { position:relative; aspect-ratio:16/9; overflow:hidden; border-radius:var(--sc-radius-card); background:rgb(var(--sc-text)); }
+.sc-root .sc-stock-camera video { display:block; width:100%; height:100%; object-fit:cover; }
+.sc-root .sc-stock-camera-guide { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.sc-root .sc-stock-camera-guide > div { width:80%; max-width:384px; height:96px; border:2px solid rgb(var(--sc-white)); border-radius:16px; box-shadow:0 0 0 999px rgb(0 0 0 / .25); }
+.sc-root .sc-stock-camera-caption { position:absolute; bottom:12px; left:50%; transform:translateX(-50%); width:max-content; max-width:95%; border-radius:999px; background:rgb(0 0 0 / .75); color:rgb(var(--sc-white)); padding:4px 12px; font-size:12px; text-align:center; }
+.sc-root .sc-stock-result { justify-content:flex-start; text-align:left; white-space:normal; }
+.sc-root .sc-stock-result strong, .sc-root .sc-stock-result .sc-caption { display:block; }
+@media(max-width:639px) { .sc-root .sc-stock-search { grid-template-columns:minmax(0,1fr); } }

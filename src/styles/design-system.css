@@ -1,0 +1,51 @@
+/* Fonte única de tokens. RGB em canais permite /opacity no Tailwind. */
+:root {
+  --sc-cream: 247 243 238;
+  --sc-white: 255 255 255;
+  --sc-border: 234 223 216;
+  --sc-plum: 58 31 43;
+  --sc-sidebar-text: 243 231 236;
+  --sc-wine: 142 59 88;
+  --sc-wine-hover: 118 47 72;
+  --sc-rose: 196 92 126;
+  --sc-rose-soft: 248 230 236;
+  --sc-neutral: 99 96 99;
+  --sc-neutral-soft: 242 241 241;
+  --sc-brand-soft: 242 232 237;
+  --sc-text: 43 27 34;
+  --sc-muted: 122 106 113;
+  --sc-success: 47 125 91;
+  --sc-success-text: 39 108 77;
+  --sc-success-soft: 232 245 237;
+  --sc-warning: 201 130 31;
+  --sc-warning-text: 126 76 13;
+  --sc-warning-soft: 255 244 223;
+  --sc-error: 179 54 63;
+  --sc-error-soft: 253 236 237;
+  --sc-table-head: 240 233 226;
+  --sc-space-1: 4px;
+  --sc-space-2: 8px;
+  --sc-space-3: 12px;
+  --sc-space-4: 16px;
+  --sc-space-6: 24px;
+  --sc-space-8: 32px;
+  --sc-radius-card: 14px;
+  --sc-radius-control: 10px;
+  --sc-radius-pill: 999px;
+  --sc-shadow: 0 2px 12px rgb(var(--sc-plum) / 0.06);
+  --sc-focus: 0 0 0 3px rgb(var(--sc-white)), 0 0 0 5px rgb(var(--sc-wine));
+  --sc-font-page: 28px;
+  --sc-font-section: 20px;
+  --sc-font-body: 14px;
+  --sc-font-caption: 12px;
+  --sc-content-width: 1280px;
+  --sc-overlay: rgb(var(--sc-text) / 0.45);
+  /* Compatibilidade com a base tradicional, sem duplicar a paleta. */
+  --bg: rgb(var(--sc-cream));
+  --card: rgb(var(--sc-white));
+  --primary: rgb(var(--sc-wine));
+  --primary-dark: rgb(var(--sc-wine-hover));
+  --text: rgb(var(--sc-text));
+  --muted: rgb(var(--sc-muted));
+  --border: rgb(var(--sc-border));
+}

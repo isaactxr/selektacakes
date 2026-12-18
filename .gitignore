@@ -1,0 +1,58 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.npm-cache/
+
+# local env files
+.env*.local
+.env
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# data files (não versionar dados de produção)
+/data/*.json
+
+# codex/superpowers local workflow artifacts
+.superpowers/
+
+/.worktrees/
+
+/data/gestao-pg/
+/test-results/
+/playwright-report/
+
+/supabase/.temp/
+/data/gestao-restaurado/
+/docs/migracao/manifest*.json
+*.tar.gz
+
+# Runtime e c�pias locais: nunca publicar dados
+/data/
+/arquivo-local/
+/PRIMEIRO-ACESSO.html
+/.next-*/

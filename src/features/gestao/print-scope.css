@@ -1,0 +1,52 @@
+/* Print documents stay in their inherited context, while unrelated UI leaves
+   pagination flow entirely. A coupon takes priority if both markers exist. */
+@media print {
+  @page { margin:0; }
+
+  html:has([data-print-document]),
+  body:has([data-print-document]) {
+    background:#fff !important;
+    min-height:0 !important;
+    height:auto !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    overflow:visible !important;
+  }
+
+  body:has([data-print-document='coupon']) *:not([data-print-document='coupon']):not([data-print-document='coupon'] *):not(:has([data-print-document='coupon'])),
+  body:not(:has([data-print-document='coupon'])):has([data-print-document='accounting']) *:not([data-print-document='accounting']):not([data-print-document='accounting'] *):not(:has([data-print-document='accounting'])) {
+    display:none !important;
+  }
+
+  body:has([data-print-document='coupon']) *:has([data-print-document='coupon']),
+  body:not(:has([data-print-document='coupon'])):has([data-print-document='accounting']) *:has([data-print-document='accounting']) {
+    display:contents !important;
+  }
+
+  body:has([data-print-document='coupon']) [data-print-document='coupon'],
+  body:not(:has([data-print-document='coupon'])) [data-print-document='accounting'] {
+    display:block !important;
+    position:static !important;
+    inset:auto !important;
+    width:100% !important;
+    min-height:0 !important;
+    height:auto !important;
+    max-height:none !important;
+    margin:0 !important;
+    padding:0 !important;
+    border:0 !important;
+    box-shadow:none !important;
+    overflow:visible !important;
+    visibility:visible !important;
+  }
+
+  body:not(:has([data-print-document='coupon'])) [data-print-document='accounting'] {
+    display:grid !important;
+  }
+
+  [data-print-document] .no-print,
+  [data-print-document] .no-print * {
+    display:none !important;
+  }
+}

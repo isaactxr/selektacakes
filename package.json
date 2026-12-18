@@ -1,0 +1,51 @@
+{
+  "name": "selekta-cakes",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "node --import tsx --test src/lib/usuarios/index.test.ts tests/integration/*.test.ts",
+    "criar-usuario": "tsx scripts/criar-usuario.ts",
+    "test:integration": "node --import tsx --test tests/integration/*.test.ts",
+    "test:e2e": "playwright test",
+    "db:prepare": "tsx scripts/preparar-banco.ts",
+    "backup:local": "tsx scripts/backup-local.ts"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.5.15",
+    "@zxing/browser": "^0.1.5",
+    "lucide-react": "^1.70.0",
+    "next": "15.5.29",
+    "pdf-parse": "1.1.1",
+    "pg": "8.23.1",
+    "react": "^18",
+    "react-dom": "^18",
+    "uuid": "11.1.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/playfair-display": "^5.3.0",
+    "@playwright/test": "1.65.0",
+    "@types/node": "^20",
+    "@types/pg": "8.23.1",
+    "@types/react": "^18",
+    "@types/react-dom": "^18",
+    "autoprefixer": "^10.0.1",
+    "eslint": "^8",
+    "eslint-config-next": "15.5.29",
+    "postcss": "8.5.32",
+    "tailwindcss": "^3.4.1",
+    "tsx": "^4.23.1",
+    "typescript": "^5"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "$postcss"
+    }
+  }
+}

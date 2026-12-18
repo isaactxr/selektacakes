@@ -1,0 +1,199 @@
+/* Dedicated coupon visuals retain the legacy measurements and typography. */
+.sc-print-coupon .cupom-company-data {
+  display: grid;
+  gap: 3px;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.sc-print-coupon .cupom-company-data span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sc-print-coupon {
+  color: #111;
+  font-family: Arial, Helvetica, sans-serif;
+  margin-bottom: 24px;
+  max-width: 360px;
+}
+
+.sc-print-coupon .cupom-header {
+  align-items: center;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 92px 1fr;
+  margin-bottom: 8px;
+}
+
+.sc-print-coupon .cupom-header .selekta-cake-logo {
+  min-height: 74px;
+}
+
+.sc-print-coupon .cupom-header .selekta-cake-logo img {
+  max-height: 74px;
+  max-width: 92px;
+}
+
+.sc-print-coupon .cupom-header .selekta-cake-logo-fallback {
+  border-width: 2px;
+  height: 72px;
+  width: 88px;
+}
+
+.sc-print-coupon .cupom-header .selekta-cake-mark {
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.sc-print-coupon .cupom-header .selekta-cake-subtitle {
+  font-size: 13px;
+  margin-right: 10px;
+}
+
+.sc-print-coupon .cupom-company-data {
+  gap: 2px;
+  margin: 0;
+  text-align: center;
+}
+
+.sc-print-coupon .cupom-company-data strong {
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.sc-print-coupon .cupom-company-data span {
+  color: #111;
+  font-size: 10px;
+  line-height: 1.25;
+}
+
+.sc-print-coupon .cupom-separator {
+  border-top: 1px dashed #111;
+  margin: 8px 0;
+}
+
+.sc-print-coupon .cupom-title {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.sc-print-coupon .cupom-title strong {
+  font-size: 11px;
+}
+
+.sc-print-coupon .cupom-title span {
+  font-size: 9px;
+}
+
+.sc-print-coupon .cupom-meta {
+  display: grid;
+  gap: 3px;
+  font-size: 10px;
+}
+
+.sc-print-coupon .cupom-items {
+  border-collapse: collapse;
+  font-size: 10px;
+  margin: 0;
+  width: 100%;
+}
+
+.sc-print-coupon .cupom-items th,
+.sc-print-coupon .cupom-items td {
+  border: 0;
+  padding: 3px 2px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.sc-print-coupon .cupom-items th {
+  border-bottom: 1px dashed #111;
+  font-size: 9px;
+  text-transform: uppercase;
+}
+
+.sc-print-coupon .cupom-items th:nth-child(1),
+.sc-print-coupon .cupom-items td:nth-child(1) {
+  width: 38px;
+}
+
+.sc-print-coupon .cupom-items th:nth-child(3),
+.sc-print-coupon .cupom-items td:nth-child(3) {
+  text-align: center;
+  width: 34px;
+}
+
+.sc-print-coupon .cupom-items th:nth-child(4),
+.sc-print-coupon .cupom-items td:nth-child(4) {
+  text-align: right;
+  width: 76px;
+}
+
+.sc-print-coupon .cupom-description {
+  display: grid;
+  gap: 4px;
+  line-height: 1.3;
+}
+
+.sc-print-coupon .cupom-description strong {
+  text-transform: uppercase;
+}
+
+.sc-print-coupon .cupom-description ol {
+  display: grid;
+  gap: 2px;
+  list-style-position: inside;
+  margin: 3px 0 0;
+  padding: 0;
+}
+
+.sc-print-coupon .cupom-description li {
+  border-top: 1px dotted #c8c8c8;
+  padding-top: 2px;
+}
+
+.sc-print-coupon .cupom-total {
+  display: flex;
+  font-size: 11px;
+  justify-content: space-between;
+  gap: 12px;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.sc-print-coupon .cupom-total strong {
+  text-align: right;
+}
+
+.sc-print-coupon .cupom-consumer {
+  display: grid;
+  gap: 3px;
+  font-size: 10px;
+  text-align: center;
+}
+
+.sc-print-coupon .cupom-consumer strong {
+  text-transform: uppercase;
+}
+
+.sc-print-coupon .cupom-footer {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+
+@media print {
+  [data-print-document='coupon'].sc-print-coupon {
+    max-width:720px !important;
+    color:#111;
+    background:#fff;
+    font-family:Arial,Helvetica,sans-serif;
+    font-size:14px;
+    line-height:1.6;
+  }
+}
