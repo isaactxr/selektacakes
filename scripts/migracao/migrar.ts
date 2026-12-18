@@ -219,6 +219,36 @@ export async function migrarSnapshot(db: Sql, snapshot: Snapshot) {
         valor_centavos: cents(r.valor_total),
         parcelas: r.parcelas || 1,
       })
+    for (const r of g.vale_parcelas || []) {
+      const vale = g.vales?.find((v) => v.id === r.vale_id)
+      if (!vale) throw new Error('Parcela sem vale')
+      await apply(
+        'gestao',
+        'vale_parcelas',
+        r,
+        'parcelas_vale',
+        {
+          vale_id: key('gestao', 'vales', r.vale_id),
+          competencia: r.competencia,
+          valor_centavos: cents(r.valor),
+        },
+        String(vale.empresa_id || 1),
+      )
+    }
+    for (const entity of [
+      'crm_pedidos_documento',
+      'conciliacao_mensal',
+      'envio_contador',
+    ])
+      for (const r of g[entity] || [])
+        await apply('gestao', entity, r, 'eventos', {
+          usuario_id: 'migracao',
+          tipo: entity,
+          entidade_id:
+            entity === 'crm_pedidos_documento'
+              ? key('gestao', 'clientes', r.cliente_id)
+              : r.id,
+        })
     for (const r of g.diarias || [])
       await apply('gestao', 'diarias', r, 'diarias', {
         funcionario_id: r.funcionario_id

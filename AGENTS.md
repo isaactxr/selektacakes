@@ -40,6 +40,6 @@ A landing pública em / permanece; /sistema redireciona conforme o perfil. Menus
 - Use -LiteralPath para arquivos com [id] no PowerShell. Use rg para pesquisas. Preserve português nas telas.
 - Planos, decisões e relatórios ficam em docs/superpowers e docs/migracao. Artefatos de teste e dados ficam fora do Git.
 
-## Instalação limpa autorizada em 07/11/2026
+## Operação oficial em 18/12/2026
 
-O usuário determinou o reset total do projeto psfklprdqqxxhpshnmga. Não importar dados nem usuários antigos. O banco novo contém somente a configuração Selekta Cakes e recebe seu primeiro admin por provisionamento manual; não há página ou API pública de primeiro acesso nem contas padrão no código. Testes não devem herdar DATABASE_URL remoto. Arquivos em docs/arquivo documentam ensaios anteriores, não o estado vigente.
+O usuário escolheu este workspace como oficial e autorizou migrar os dados do Gestão Selekta para a instalação de 07/11/2026, mantendo as contas atuais. A produção usa o schema gestao do Supabase. Não reaplique o reset histórico. A cópia local é independente. Não há página nem API pública de primeiro acesso ou contas padrão. Testes não devem herdar DATABASE_URL remoto. Arquivos em docs/arquivo documentam ensaios anteriores.

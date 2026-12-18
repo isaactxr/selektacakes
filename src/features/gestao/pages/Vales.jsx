@@ -1,4 +1,5 @@
 'use client'
+import Historico from '../Historico'
 import { useEffect, useMemo, useState } from 'react'
 import { api } from '../api.js'
 import { Badge, Button, Callout, Card, CurrencyField, DataTable, EmptyState, Field, Meter, MonthField, PageHeader, useConfirmation } from '@/components/design-system/components'
@@ -98,6 +99,7 @@ export default function Vales() {
         {mes ? <Button variant="secondary" onClick={() => setMes('')}>Ver todo o histórico</Button> : <Badge>Todo o histórico</Badge>}
       </>} />
       {error && <Callout tone="danger"><span role="alert">{error}</span></Callout>}
+      <Historico tipo="vales" mes={mes} versao={items} />
       {visibleItems.length > 0 && (
         <Card className="sc-stack">
           <div className="sc-row sc-between">

@@ -1,5 +1,7 @@
 # Selekta Cakes
 
+Este é o workspace oficial da Selekta Cakes. A operação usa a publicação da branch `master` na Vercel e o banco PostgreSQL do Supabase. O antigo Gestão Selekta fica como referência histórica. Evite novos lançamentos na base SQLite ou na cópia local, pois elas não sincronizam com a produção.
+
 Aplicação para uma confeitaria: landing page pública em `/` e sistema autenticado em `/sistema`, com pedidos, clientes, produtos, pagamentos, entregas, estoque, compras, custos, equipe, folha e conciliação.
 
 ## Estrutura

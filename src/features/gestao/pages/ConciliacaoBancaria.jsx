@@ -1,8 +1,9 @@
 'use client'
+import Historico from '../Historico'
 import { formatDate, pluralize } from '@/lib/formatters'
 import { useMemo, useState } from 'react'
 import { BrandLogo } from '../Brand.jsx'
-import { gestaoFetch } from '../api.js'
+import { api, gestaoFetch } from '../api.js'
 import {
   Accordion,
   Button,
@@ -155,7 +156,36 @@ export default function ConciliacaoBancaria() {
     }))
   }
 
-  function gerarEnvioContador() {
+  function abrirHistorico({ extrato: data, envio }) {
+    if (data) {
+      const arquivos = data.accounts.map((a) => ({
+        id: `${mes}-${a.account}`,
+        nome: a.file,
+        banco: a.bank,
+        empresa: a.company,
+        empresa_id: a.companyId,
+        sourceHash: a.sourceHash || null,
+        totalLido: data.transactions.filter((t) => t.account === a.account)
+          .length,
+        recebimentos: data.transactions
+          .filter((t) => t.account === a.account && t.eligible)
+          .map((t) => ({
+            id: t.id,
+            data: t.date.split('-').reverse().join('/'),
+            dataISO: t.date,
+            descricao: t.description,
+            valor: t.amount / 100,
+            direcao: 'recebido',
+          })),
+      }))
+
+      setArquivos(arquivos)
+      setBancosExpandidos({})
+      setBusca('')
+    }
+    setEnvioContador(envio || null)
+  }
+  async function gerarEnvioContador() {
     setError('')
     if (!transacoesFiltradas.length) {
       setError(
@@ -223,7 +253,14 @@ export default function ConciliacaoBancaria() {
       ),
     }
 
-    setEnvioContador(relatorio)
+    try {
+      setEnvioContador(
+        await api.post('/historico/bancos?mes=' + mes, relatorio),
+      )
+    } catch (err) {
+      setError(err.message)
+      return
+    }
     setTimeout(() => window.print(), 150)
   }
 
@@ -346,26 +383,76 @@ export default function ConciliacaoBancaria() {
       />
       {error && <Callout tone="danger">{error}</Callout>}
 
+      <Historico
+        tipo="bancos"
+        mes={mes}
+        versao={envioContador}
+        abrir={abrirHistorico}
+      />
       <Card className="sc-stack">
         <h2 className="sc-section-title">Importar extratos</h2>
         <form className="sc-form-grid" onSubmit={(e) => e.preventDefault()}>
-          <div><Field label="Banco" list="bancos" value={banco} onChange={(e) => setBanco(e.target.value)} placeholder="Opcional" hint="Preencha se o cabeçalho do extrato não identificar o banco" role="combobox" aria-autocomplete="list" aria-controls="bancos" aria-expanded={false} />
-            <datalist id="bancos">{bancosSugeridos.map((nome) => <option key={nome} value={nome} />)}</datalist>
+          <div>
+            <Field
+              label="Banco"
+              list="bancos"
+              value={banco}
+              onChange={(e) => setBanco(e.target.value)}
+              placeholder="Opcional"
+              hint="Preencha se o cabeçalho do extrato não identificar o banco"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="bancos"
+              aria-expanded={false}
+            />
+            <datalist id="bancos">
+              {bancosSugeridos.map((nome) => (
+                <option key={nome} value={nome} />
+              ))}
+            </datalist>
           </div>
-          <FileUpload id="extratos-conciliacao" label="Extratos" multiple accept=".csv,.pdf" onChange={importarArquivos} disabled={carregando} />
+          <FileUpload
+            id="extratos-conciliacao"
+            label="Extratos"
+            multiple
+            accept=".csv,.pdf"
+            onChange={importarArquivos}
+            disabled={carregando}
+          />
         </form>
       </Card>
       <div className="sc-compact-filters">
-        <Field as="select" label="Mês da conciliação" value={mes} onChange={(e) => { setMes(e.target.value); setEnvioContador(null) }}>
-          {opcoesMes.map((opcao) => <option key={opcao.value} value={opcao.value}>{opcao.label}</option>)}
+        <Field
+          as="select"
+          label="Mês da conciliação"
+          value={mes}
+          onChange={(e) => {
+            setMes(e.target.value)
+            setEnvioContador(null)
+            setArquivos([])
+          }}
+        >
+          {opcoesMes.map((opcao) => (
+            <option key={opcao.value} value={opcao.value}>
+              {opcao.label}
+            </option>
+          ))}
         </Field>
-        <Field label="Buscar" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar recebimento" />
+        <Field
+          label="Buscar"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar recebimento"
+        />
       </div>
 
       {carregando && <Skeleton label="Importando extratos" />}
 
       {envioContador && (
-        <Card className="sc-print-report sc-stack" data-print-document="accounting">
+        <Card
+          className="sc-print-report sc-stack"
+          data-print-document="accounting"
+        >
           <div className="sc-row">
             <BrandLogo />
           </div>
@@ -423,123 +510,165 @@ export default function ConciliacaoBancaria() {
         />
       </div>
 
-      {!arquivos.length ? <Card><EmptyState title="Vamos começar a conferência?" description="Importe um extrato para acompanhar os bancos, as empresas e os recebimentos em um só lugar." action={acaoImportar} /></Card> : <>
-      <Card className="sc-stack">
-        <h2 className="sc-section-title">Resumo por empresa</h2>
-        {resumoPorEmpresa.length ? (
-          <DataTable
-            caption="Resumo por empresa"
-            columns={[
-              { key: 'empresa', label: 'Empresa' },
-              { key: 'bancos', label: 'Bancos' },
-              { key: 'recebidos', label: 'Recebidos', numeric: true },
-              { key: 'lancamentos', label: 'Recebimentos', numeric: true },
-            ]}
-            rows={resumoPorEmpresa.map((item) => ({
-              ...item,
-              recebidos: money(item.recebidos),
-            }))}
-          />
-        ) : (
+      {!arquivos.length ? (
+        <Card>
           <EmptyState
-            title="Vamos conferir suas empresas"
-            description="Importe os extratos para acompanhar os recebimentos consolidados por empresa."
+            title="Vamos começar a conferência?"
+            description="Importe um extrato para acompanhar os bancos, as empresas e os recebimentos em um só lugar."
             action={acaoImportar}
           />
-        )}
-      </Card>
+        </Card>
+      ) : (
+        <>
+          <Card className="sc-stack">
+            <h2 className="sc-section-title">Resumo por empresa</h2>
+            {resumoPorEmpresa.length ? (
+              <DataTable
+                caption="Resumo por empresa"
+                columns={[
+                  { key: 'empresa', label: 'Empresa' },
+                  { key: 'bancos', label: 'Bancos' },
+                  { key: 'recebidos', label: 'Recebidos', numeric: true },
+                  { key: 'lancamentos', label: 'Recebimentos', numeric: true },
+                ]}
+                rows={resumoPorEmpresa.map((item) => ({
+                  ...item,
+                  recebidos: money(item.recebidos),
+                }))}
+              />
+            ) : (
+              <EmptyState
+                title="Vamos conferir suas empresas"
+                description="Importe os extratos para acompanhar os recebimentos consolidados por empresa."
+                action={acaoImportar}
+              />
+            )}
+          </Card>
 
-      <Card className="sc-stack">
-        <h2 className="sc-section-title">Resumo por banco</h2>
-        {resumoPorBanco.length ? (
-          <DataTable
-            caption="Resumo por banco"
-            columns={[
-              { key: 'banco', label: 'Banco' },
-              { key: 'empresas', label: 'Empresa' },
-              { key: 'recebidos', label: 'Recebidos', numeric: true },
-              { key: 'lancamentos', label: 'Recebimentos', numeric: true },
-              { key: 'arquivos', label: 'Arquivos', numeric: true },
-            ]}
-            rows={resumoPorBanco.map((item) => ({
-              ...item,
-              recebidos: money(item.recebidos),
-            }))}
-          />
-        ) : (
-          <EmptyState
-            title="Seus bancos aparecerão aqui"
-            description="Envie um ou mais extratos para iniciar a conferência de cada banco."
-            action={acaoImportar}
-          />
-        )}
-      </Card>
+          <Card className="sc-stack">
+            <h2 className="sc-section-title">Resumo por banco</h2>
+            {resumoPorBanco.length ? (
+              <DataTable
+                caption="Resumo por banco"
+                columns={[
+                  { key: 'banco', label: 'Banco' },
+                  { key: 'empresas', label: 'Empresa' },
+                  { key: 'recebidos', label: 'Recebidos', numeric: true },
+                  { key: 'lancamentos', label: 'Recebimentos', numeric: true },
+                  { key: 'arquivos', label: 'Arquivos', numeric: true },
+                ]}
+                rows={resumoPorBanco.map((item) => ({
+                  ...item,
+                  recebidos: money(item.recebidos),
+                }))}
+              />
+            ) : (
+              <EmptyState
+                title="Seus bancos aparecerão aqui"
+                description="Envie um ou mais extratos para iniciar a conferência de cada banco."
+                action={acaoImportar}
+              />
+            )}
+          </Card>
 
-      <Card className="sc-stack">
-        <h2 className="sc-section-title">Recebimentos conferidos</h2>
-        {!transacoesPorBanco.length && (
-          <EmptyState
-            title="Pronto para conferir os recebimentos"
-            description="Nenhum recebimento por Pix ou Mercado Pago foi encontrado nos filtros atuais. Importe extratos para começar."
-            action={acaoImportar}
-          />
-        )}
-        {transacoesPorBanco.map((grupo) => {
-          const aberto = Boolean(bancosExpandidos[grupo.banco])
-          return (
-            <Accordion key={grupo.banco} title={grupo.banco} summary={<>{money(grupo.recebidos)} · {pluralize(grupo.lancamentos, 'recebimento')}</>} expanded={aberto} onToggle={() => alternarBanco(grupo.banco)}>
-              <DataTable caption={`Recebimentos de ${grupo.banco}`} mobileSummary={{ titleKey:'descricao', subtitleKey:'data', valueKey:'valor', detailKey:'empresa' }}
-                columns={[{ key:'data', label:'Data' },{ key:'empresa', label:'Empresa' },{ key:'descricao', label:'Descrição' },{ key:'valor', label:'Valor', numeric:true }]}
-                rows={grupo.transacoes.map((item) => ({...item, data:formatDate(item.dataISO || item.data), valor:money(item.valor)}))} />
-            </Accordion>
-          )
-        })}
-      </Card>
-
-      <Card className="sc-stack">
-        <h2 className="sc-section-title">Arquivos importados</h2>
-        {arquivos.length ? (
-          <DataTable
-            caption="Arquivos importados"
-            columns={[
-              { key: 'nome', label: 'Arquivo' },
-              { key: 'banco', label: 'Banco' },
-              { key: 'empresa', label: 'Empresa' },
-              { key: 'palavraChave', label: 'Palavra-chave' },
-              { key: 'recebidos', label: 'Recebidos no mês', numeric: true },
-              { key: 'acoes', label: 'Ações' },
-            ]}
-            rows={arquivos.map((arquivo) => {
-              const recebidosFiltrados = filtrarTransacoes(
-                arquivo.recebimentos,
-              ).reduce((soma, item) => soma + item.valor, 0)
-              return {
-                nome: arquivo.nome,
-                banco: arquivo.banco,
-                empresa: arquivo.empresa,
-                palavraChave: palavraChaveArquivo(arquivo),
-                recebidos: money(recebidosFiltrados),
-                acoes: (
-                  <Button
-                    variant="secondary"
-                    onClick={() => removerArquivo(arquivo.id)}
-                    aria-label={`Remover ${arquivo.nome}`}
-                  >
-                    Remover
-                  </Button>
-                ),
-              }
+          <Card className="sc-stack">
+            <h2 className="sc-section-title">Recebimentos conferidos</h2>
+            {!transacoesPorBanco.length && (
+              <EmptyState
+                title="Pronto para conferir os recebimentos"
+                description="Nenhum recebimento por Pix ou Mercado Pago foi encontrado nos filtros atuais. Importe extratos para começar."
+                action={acaoImportar}
+              />
+            )}
+            {transacoesPorBanco.map((grupo) => {
+              const aberto = Boolean(bancosExpandidos[grupo.banco])
+              return (
+                <Accordion
+                  key={grupo.banco}
+                  title={grupo.banco}
+                  summary={
+                    <>
+                      {money(grupo.recebidos)} ·{' '}
+                      {pluralize(grupo.lancamentos, 'recebimento')}
+                    </>
+                  }
+                  expanded={aberto}
+                  onToggle={() => alternarBanco(grupo.banco)}
+                >
+                  <DataTable
+                    caption={`Recebimentos de ${grupo.banco}`}
+                    mobileSummary={{
+                      titleKey: 'descricao',
+                      subtitleKey: 'data',
+                      valueKey: 'valor',
+                      detailKey: 'empresa',
+                    }}
+                    columns={[
+                      { key: 'data', label: 'Data' },
+                      { key: 'empresa', label: 'Empresa' },
+                      { key: 'descricao', label: 'Descrição' },
+                      { key: 'valor', label: 'Valor', numeric: true },
+                    ]}
+                    rows={grupo.transacoes.map((item) => ({
+                      ...item,
+                      data: formatDate(item.dataISO || item.data),
+                      valor: money(item.valor),
+                    }))}
+                  />
+                </Accordion>
+              )
             })}
-          />
-        ) : (
-          <EmptyState
-            title="Seu primeiro extrato começa aqui"
-            description="Arraste arquivos CSV ou PDF para a área de envio ou selecione os extratos do seu dispositivo."
-            action={acaoImportar}
-          />
-        )}
-      </Card>
-      </>}
+          </Card>
+
+          <Card className="sc-stack">
+            <h2 className="sc-section-title">Arquivos importados</h2>
+            {arquivos.length ? (
+              <DataTable
+                caption="Arquivos importados"
+                columns={[
+                  { key: 'nome', label: 'Arquivo' },
+                  { key: 'banco', label: 'Banco' },
+                  { key: 'empresa', label: 'Empresa' },
+                  { key: 'palavraChave', label: 'Palavra-chave' },
+                  {
+                    key: 'recebidos',
+                    label: 'Recebidos no mês',
+                    numeric: true,
+                  },
+                  { key: 'acoes', label: 'Ações' },
+                ]}
+                rows={arquivos.map((arquivo) => {
+                  const recebidosFiltrados = filtrarTransacoes(
+                    arquivo.recebimentos,
+                  ).reduce((soma, item) => soma + item.valor, 0)
+                  return {
+                    nome: arquivo.nome,
+                    banco: arquivo.banco,
+                    empresa: arquivo.empresa,
+                    palavraChave: palavraChaveArquivo(arquivo),
+                    recebidos: money(recebidosFiltrados),
+                    acoes: (
+                      <Button
+                        variant="secondary"
+                        onClick={() => removerArquivo(arquivo.id)}
+                        aria-label={`Remover ${arquivo.nome}`}
+                      >
+                        Remover
+                      </Button>
+                    ),
+                  }
+                })}
+              />
+            ) : (
+              <EmptyState
+                title="Seu primeiro extrato começa aqui"
+                description="Arraste arquivos CSV ou PDF para a área de envio ou selecione os extratos do seu dispositivo."
+                action={acaoImportar}
+              />
+            )}
+          </Card>
+        </>
+      )}
     </div>
   )
 }

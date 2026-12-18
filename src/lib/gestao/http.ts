@@ -1,3 +1,12 @@
+import {
+  agruparCustos,
+  nomeEnvelope,
+  rankingProdutos,
+  tipoCliente,
+  ehTransporte,
+  contasMensais,
+  resumoVales,
+} from './historico'
 import { NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { getCurrentUser } from '@/lib/auth'
@@ -45,6 +54,23 @@ async function rows(db: Sql, ctx: ContextoEmpresa, table: Table) {
   return (await list(db, ctx, table))
     .filter((x) => !x.payload?.cancelado && !x.deletado_em)
     .map(present)
+}
+async function itensProdutos(
+  db: Sql,
+  ctx: ContextoEmpresa,
+  pedidos: Registro[],
+) {
+  const ids = new Set(pedidos.map((p) => p.id))
+  const produtos = new Map(
+    (await rows(db, ctx, 'produtos')).map((p) => [p.id, p]),
+  )
+  return (await rows(db, ctx, 'itens_pedido'))
+    .filter((i) => ids.has(i.pedido_id))
+    .map((i) => ({
+      ...produtos.get(i.produto_id),
+      venda_id: i.pedido_id,
+      quantidade: i.quantidade,
+    }))
 }
 function filtered(items: Registro[], query: URLSearchParams) {
   return items.filter((x) => {
@@ -126,7 +152,9 @@ export async function handle(request: Request): Promise<NextResponse> {
         ? {}
         : await request.json().catch(() => ({}))
     if (resource === 'empresas')
-      return NextResponse.json(await criarEmpresa(db, user, company, body), { status: 201 })
+      return NextResponse.json(await criarEmpresa(db, user, company, body), {
+        status: 201,
+      })
     if (resource === 'acessos') {
       if (key === 'usuarios' && !action && isGet)
         return NextResponse.json(await listarUsuariosParaAcesso(db, ctx))
@@ -194,6 +222,162 @@ export async function handle(request: Request): Promise<NextResponse> {
       return NextResponse.json(
         await handleImport(db, ctx, request, parts, body),
       )
+    }
+    if (resource === 'historico') {
+      const mes = q.get('mes') || ''
+      if (mes && !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes))
+        throw new DomainError('Mês inválido')
+      const eventos = async (tipo: string) =>
+        (
+          await db.query(
+            'SELECT payload FROM gestao.eventos WHERE empresa_id=$1 AND tipo=$2 AND entidade_id=$3 ORDER BY criado_em DESC LIMIT 1',
+            [company, tipo, mes],
+          )
+        ).rows[0]?.payload
+      if (key === 'bancos' && mes) {
+        // Os relatórios legados consolidam a matriz e a consultoria.
+        if (
+          company === '1' &&
+          (
+            await db.query(
+              "SELECT 1 FROM gestao.eventos WHERE empresa_id=$1 AND tipo='conciliacao_mensal' AND entidade_id=$2",
+              [company, mes],
+            )
+          ).rows.length
+        )
+          await autorizarEmpresa(db, user, '2', ['admin'])
+        if (request.method === 'POST') {
+          if (!Array.isArray(body.bancos) || !body.bancos.length)
+            throw new DomainError('Informe os bancos')
+          const bancos = body.bancos.map((b: Registro) => {
+            if (
+              !Number.isFinite(b.recebidos) ||
+              b.recebidos < 0 ||
+              !Number.isSafeInteger(b.quantidade) ||
+              b.quantidade < 0
+            )
+              throw new DomainError('Recebimento inválido')
+            const banco = String(b.banco),
+              empresa = String(b.empresa)
+            const percentualContador =
+              banco.trim().toLowerCase() === 'cora' &&
+              empresa.toLowerCase().includes('consultoria')
+                ? 0.3
+                : 1
+            return {
+              banco,
+              empresa,
+              quantidade: b.quantidade,
+              recebidos: b.recebidos,
+              percentualContador,
+              valorContador:
+                Math.round(Math.round(b.recebidos * 100) * percentualContador) /
+                100,
+            }
+          })
+          const totais = new Map<string, number>()
+          for (const b of bancos)
+            totais.set(
+              b.empresa,
+              (totais.get(b.empresa) || 0) + b.valorContador,
+            )
+          const empresas = Array.from(totais, ([empresa, recebido]) => ({
+            empresa,
+            recebido,
+          }))
+          const relatorio = {
+            mes,
+            bancos,
+            empresas,
+            total: empresas.reduce((n, b) => n + b.recebido, 0),
+            geradoEm: new Date().toLocaleString('pt-BR', {
+              timeZone: 'America/Fortaleza',
+            }),
+          }
+          await insert(db, ctx, 'eventos', {
+            usuario_id: user.id,
+            tipo: 'envio_contador',
+            entidade_id: mes,
+            payload: { relatorio },
+          })
+          return NextResponse.json(relatorio)
+        }
+        if (isGet)
+          return NextResponse.json({
+            envio: (await eventos('envio_contador'))?.relatorio,
+            extrato: (await eventos('conciliacao_mensal'))?.relatorio,
+          })
+      }
+      if (!isGet) throw new DomainError('Método inválido', 405)
+      if (key === 'custos' && mes) {
+        const custos = await rows(db, ctx, 'custos')
+        return NextResponse.json({
+          mensais: contasMensais(custos, mes),
+          transporte: custos.filter(
+            (c) => c.data.startsWith(mes) && ehTransporte(c),
+          ),
+        })
+      }
+      if (key === 'vales') {
+        const pessoas = await rows(db, ctx, 'funcionarios')
+        const vales = (await rows(db, ctx, 'vales'))
+          .filter((v) => v.data.startsWith(mes))
+          .map((v) => ({
+            ...v,
+            valor_total: v.valor,
+            nome: pessoas.find((p) => p.id === v.funcionario_id)?.nome,
+          }))
+        return NextResponse.json(
+          resumoVales(
+            vales,
+            (await rows(db, ctx, 'parcelas_vale')).sort((a, b) =>
+              a.competencia.localeCompare(b.competencia),
+            ),
+          ),
+        )
+      }
+      if (key === 'cliente' && action) {
+        const clientes = await rows(db, ctx, 'clientes')
+        const cliente = clientes.find((c) => c.id === action)
+        if (!cliente) throw new DomainError('Cliente não encontrado', 404)
+        const tipo = tipoCliente(cliente)
+        const membros = clientes.filter(
+          (c) =>
+            c.id === action ||
+            (tipo.grupo_empresarial &&
+              tipoCliente(c).grupo_empresarial === tipo.grupo_empresarial),
+        )
+        const ids = membros.map((c) => c.id)
+        const documentos = (
+          await db.query(
+            "SELECT payload FROM gestao.eventos WHERE empresa_id=$1 AND tipo='crm_pedidos_documento' AND entidade_id=ANY($2::text[])",
+            [company, ids],
+          )
+        ).rows.map((r) => r.payload)
+        const pedidos = (await rows(db, ctx, 'pedidos')).filter((p) =>
+          ids.includes(p.cliente_id),
+        )
+        const itens = await itensProdutos(db, ctx, pedidos)
+        return NextResponse.json({
+          ...tipo,
+          membros: membros.map((c) => c.nome),
+          documentos,
+          pedidos: pedidos.map((p) => ({
+            ...p,
+            itens: itens.filter((i) => i.venda_id === p.id),
+          })),
+        })
+      }
+      if (key === 'painel' && mes) {
+        const pedidos = filtered(await rows(db, ctx, 'pedidos'), q)
+        const custos = filtered(await rows(db, ctx, 'custos'), q)
+        return NextResponse.json({
+          ...agruparCustos(custos),
+          ranking: rankingProdutos(await itensProdutos(db, ctx, pedidos), 10),
+          transporte: custos.filter(ehTransporte),
+        })
+      }
+      throw new DomainError('Consulta inválida')
     }
     if (resource === 'dashboard')
       return NextResponse.json(
@@ -439,19 +623,13 @@ export async function handle(request: Request): Promise<NextResponse> {
             .at(-1),
         }
       })
-      const items = await rows(db, ctx, 'itens_pedido'),
-        products = await rows(db, ctx, 'produtos')
       return NextResponse.json({
         clientes,
         clientesRecorrentes: clientes.filter((x) => x.total_pedidos > 1),
-        produtosMaisPedidos: products
-          .map((p) => ({
-            ...p,
-            quantidade: items
-              .filter((x) => x.produto_id === p.id)
-              .reduce((n, x) => n + Number(x.quantidade), 0),
-          }))
-          .filter((x) => x.quantidade),
+        produtosMaisPedidos: rankingProdutos(
+          await itensProdutos(db, ctx, orders),
+          0,
+        ),
       })
     }
     if (resource === 'envelope') {
@@ -488,7 +666,9 @@ export async function handle(request: Request): Promise<NextResponse> {
             ?.nome,
         })),
         resumo: employees.map((f) => {
-          const own = reserves.filter((x) => x.responsavel === f.nome)
+          const own = reserves.filter(
+            (x) => nomeEnvelope(x.responsavel) === f.nome,
+          )
           const retirado = withdrawals
             .filter((x) => x.funcionario_id === f.id)
             .reduce((n, x) => n + x.valor, 0)

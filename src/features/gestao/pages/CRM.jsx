@@ -1,4 +1,5 @@
 'use client'
+import Historico from '../Historico'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus, Users } from 'lucide-react'
 import { Badge, Button, Callout, Card, DataTable, Dialog, EmptyState, Field, PageHeader, Skeleton } from '@/components/design-system/components'
@@ -179,6 +180,7 @@ export default function CRM() {
     </>}
     <Dialog title={clienteSelecionado ? `Histórico de ${clienteSelecionado.nome}` : 'Histórico de pedidos'} open={Boolean(clienteSelecionado)} onClose={fecharHistorico} panel={true} closeLabel="Fechar histórico" className="sc-customer-history">
       {clienteSelecionado && <div className="sc-stack">
+      <Historico tipo="cliente" cliente={clienteSelecionado.id} />
       <p className="sc-caption">{formatPhone(clienteSelecionado.telefone)}</p>
       {loadingPedidos ? <Skeleton label="Carregando histórico de pedidos" /> : erroPedidos ? <div role="alert"><Callout tone="danger"><p>{erroPedidos}</p><Button variant="secondary" onClick={() => selecionarCliente(clienteSelecionado)}>Tentar novamente</Button></Callout></div> : pedidos.length === 0 ? <p className="sc-caption">Nenhum pedido encontrado para este cliente.</p> : <DataTable caption={`Histórico de pedidos de ${clienteSelecionado.nome}`} columns={historyColumns} mobileSummary={{ titleKey: 'pedido', subtitleKey: 'data', valueKey: 'valor', detailKey: 'tema' }} rows={pedidos.map((pedido) => ({ pedido: `#${pedido.numero_pedido}`, data: formatDate(pedido.data), tema: pedido.tema || '—', bolo: pedido.bolo || '—', doces: pedido.doces || '—', pessoas: pedido.pessoas || '—', valor: money(pedido.valor) }))} />}
       </div>}

@@ -1,4 +1,5 @@
 'use client'
+import Historico from '../Historico'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../api.js'
 import {
@@ -226,6 +227,7 @@ export default function Custos() {
         </Callout>
       )}
 
+      <Historico tipo="custos" mes={mes} versao={items} />
       {(insumos.length > 0 || impostos.length > 0) && <Card className="sc-stack">
         <div className="sc-row sc-between">
           <div>

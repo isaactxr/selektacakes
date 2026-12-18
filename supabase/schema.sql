@@ -69,3 +69,5 @@ DO $$ DECLARE r record; BEGIN
   REVOKE ALL ON ALL TABLES IN SCHEMA gestao FROM authenticated;
  END IF;
 END $$;
+
+ALTER TABLE gestao.parcelas_vale ADD COLUMN IF NOT EXISTS payload jsonb NOT NULL DEFAULT '{}';

@@ -263,7 +263,8 @@ export function calcularFolha(input: Registro): number {
       'feriados',
       'complemento_salarial',
     ].reduce((n, k) => n + cents(input[k] || 0), 0) -
-    cents(input.vale_descontado || 0)
+    cents(input.vale_descontado || 0) -
+    cents(input.plano_saude_descontado || 0)
   )
 }
 export function gerarParcelasVale(
@@ -446,7 +447,13 @@ export async function salvarRegistro(
     }
     if (table === 'folha') {
       record.competencia = month(merged.competencia)
-      record.valor_centavos = calcularFolha(merged)
+      // Preserva ajustes históricos não discriminados em alterações cadastrais.
+      const calculado = calcularFolha(merged)
+      record.valor_centavos =
+        old?.payload?.origemEntidade === 'folha_pagamento' &&
+        calcularFolha(old.payload) === calculado
+          ? Number(old.valor_centavos)
+          : calculado
       record.status = merged.status || 'PENDENTE'
       if (record.valor_centavos < 0)
         throw new DomainError('Folha não pode ser negativa.')
@@ -862,6 +869,7 @@ export async function pagarFolha(
 ) {
   return db.transaction(async (tx) => {
     const f = await find(tx, ctx, 'folha', key, true)
+    if (f.status === 'PAGO') return present(f)
     const allWithdrawals = await list(tx, ctx, 'retiradas_envelope')
     const uncertain = allWithdrawals.some(
       (x) =>
@@ -991,7 +999,13 @@ export async function indicadores(
     terceirizados: analysis.terceirizados,
     top10Diarias: analysis.diarias.slice(0, 10),
     referenciaPlanilha:
-      de.slice(0, 7) === ate.slice(0, 7) ? referencias[0]?.payload : null,
+      de.endsWith('-01') &&
+      ate ===
+        new Date(Date.UTC(Number(de.slice(0, 4)), Number(de.slice(5, 7)), 0))
+          .toISOString()
+          .slice(0, 10)
+        ? referencias[0]?.payload
+        : null,
     pendenciasClassificacao: retiradas.filter((x) => !x.folha_id).length,
     periodo: { de, ate, inicio: de, fim: ate },
   }

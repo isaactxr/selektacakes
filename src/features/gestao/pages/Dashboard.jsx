@@ -1,4 +1,5 @@
 'use client'
+import Historico from '../Historico'
 import { useEffect, useMemo, useState } from 'react'
 import { formatDate, pluralize } from '@/lib/formatters'
 import { api } from '../api.js'
@@ -336,6 +337,7 @@ export default function Dashboard() {
           )}
 </div>}
       />
+      <Historico tipo="painel" mes={periodo.de.slice(0,7)} periodo={periodo} />
       <p className="sc-caption">Período selecionado: {formatDate(resumo.periodo.inicio)} a {formatDate(resumo.periodo.fim)}</p>
       <Card className="sc-search-panel sc-stack">
         <div className="sc-row">

@@ -67,9 +67,8 @@ function padronizarPedidoCorporativo(pedido) {
 
   const clienteOriginal = pedido.cliente;
   const temaOriginal = pedido.tema;
-  const cliente = temViana && temFormma
-    ? 'Viana Peixoto Advogados Associados / Formma'
-    : temViana
+  if (temViana && temFormma) return pedido;
+  const cliente = temViana
       ? 'Viana Peixoto Advogados Associados'
       : 'Formma';
 

@@ -38,6 +38,7 @@ const empty = {
   feriados: "",
   complemento_salarial: "",
   vale_descontado: "",
+  plano_saude_descontado: "",
 };
 
 function money(v) {
@@ -243,6 +244,7 @@ export default function Folha() {
         "feriados",
         "complemento_salarial",
         "vale_descontado",
+        "plano_saude_descontado",
       ].forEach((k) => {
         numeric[k] = Number(numeric[k]) || 0;
       });
@@ -361,6 +363,7 @@ export default function Folha() {
     ["feriados", "Feriados"],
     ["complemento_salarial", "Complemento salarial"],
     ["vale_descontado", "Vale (desconto)"],
+    ["plano_saude_descontado", "Plano de saúde (desconto)"],
   ];
   const focusForm = () => formRef.current?.querySelector("select")?.focus();
   function closeHours() {
