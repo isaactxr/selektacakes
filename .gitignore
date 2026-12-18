@@ -56,3 +56,6 @@ next-env.d.ts
 /arquivo-local/
 /PRIMEIRO-ACESSO.html
 /.next-*/
+
+# Relatório privado da conferência local
+/docs/migracao/gestao-local.md

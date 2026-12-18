@@ -1,0 +1,13 @@
+# Nunca envie cópias operacionais ou relatórios locais à hospedagem.
+arquivo-local/
+data/
+docs/migracao/gestao-local.md
+docs/migracao/manifest*.json
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.tar.gz
+.env
+.env.local
+.env.*.local
