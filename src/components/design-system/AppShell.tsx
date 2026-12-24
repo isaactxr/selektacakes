@@ -196,10 +196,7 @@ export function AppShell({
   )
   const brand = (
     <Link className="sc-brand" href="/admin/dashboard">
-      <CakeSlice size={27} aria-hidden="true" />
-      <span>
-        Selekta Cakes<small>CONFEITARIA ARTESANAL</small>
-      </span>
+      <img src="/assets/selekta-cakes-logo.png" alt="Selekta Cakes" />
     </Link>
   )
   const content = (

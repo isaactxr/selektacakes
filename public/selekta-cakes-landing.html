@@ -78,6 +78,11 @@
   .brand-mark img{width:100%;height:100%;object-fit:cover;}
   .brand-name{font-family:'Fraunces',serif;font-weight:600;font-size:1.12rem;}
   .brand-name em{font-family:'Caveat',cursive;font-style:normal;font-weight:700;color:var(--berry);font-size:1.3em;}
+  .topbar .brand-logo{display:block;width:190px;max-width:100%;height:auto;flex-shrink:0;}
+  .topbar .brand-mark,.topbar .brand-name{display:none;}
+  .topbar .brand{position:relative;width:190px;flex-shrink:0;}
+  .topbar .brand::after{content:'';display:block;width:190px;height:89px;max-height:44px;background:url('/assets/selekta-cakes-logo.png') center/contain no-repeat;}
+  .topbar .brand{min-width:0;}
   nav.desk-nav{display:flex;gap:28px;font-size:0.92rem;font-weight:600;}
   nav.desk-nav a{text-decoration:none;color:var(--ink-soft);transition:color .2s;}
   nav.desk-nav a:hover{color:var(--berry);}
