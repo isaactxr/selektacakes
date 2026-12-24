@@ -3,11 +3,11 @@ import { useState } from 'react'
 export const BRAND_NAME = 'Selekta Cakes'
 export const BRAND_DESCRIPTION = 'Bolos e doces artesanais'
 export const BRAND_TAGLINE = 'Confeitaria artesanal'
-export const BRAND_IMAGE = '/assets/selekta-cake-logo.webp'
+export const BRAND_IMAGE = '/assets/selekta-cakes-logo.png'
 
 export const SELEKTA_CAKE_NAME = 'Selekta Cakes'
 export const SELEKTA_CAKE_DOCUMENT = 'CNPJ 24.026.174/0001-91'
-export const SELEKTA_CAKE_IMAGE = '/assets/selekta-cake-logo.webp'
+export const SELEKTA_CAKE_IMAGE = '/assets/selekta-cakes-logo.png'
 
 export function BrandLogo({ compact = false }) {
   return (

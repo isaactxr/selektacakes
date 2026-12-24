@@ -31,8 +31,8 @@
 }
 
 .sc-print-coupon .cupom-header .selekta-cake-logo img {
-  max-height: 74px;
-  max-width: 92px;
+  width: 92px;
+  height: auto;
 }
 
 .sc-print-coupon .cupom-header .selekta-cake-logo-fallback {

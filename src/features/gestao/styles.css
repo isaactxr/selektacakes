@@ -60,8 +60,8 @@
 
 .gestao .selekta-cake-logo img {
   display: block;
-  max-height: 132px;
-  max-width: 260px;
+  width: min(260px, 100%);
+  height: auto;
   object-fit: contain;
 }
 
@@ -130,8 +130,8 @@
 }
 
 .gestao .cupom-header .selekta-cake-logo img {
-  max-height: 74px;
-  max-width: 92px;
+  width: 92px;
+  height: auto;
 }
 
 .gestao .cupom-header .selekta-cake-logo-fallback {
